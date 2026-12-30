@@ -1,0 +1,13 @@
+# built files, made again by android/build.py
+android/out/
+# 3D working files, 438 MB, too big for GitHub
+studio/out/
+__pycache__/
+# old copies kept on this PC, now that git keeps the history
+backup_v*/
+# never upload keys
+*.jks
+*.keystore
+*.p12
+*.pem
+.env*

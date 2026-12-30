@@ -1,0 +1,2 @@
+import sys; from PIL import Image
+i=Image.open(sys.argv[1] if len(sys.argv)>1 else 'out/duke_block.png').convert('RGBA').resize((420,613)); w,h=i.size; s=Image.new('RGBA',(w*2+160,h),'#b9b4a6'); s.alpha_composite(i,(0,0)); k=Image.new('RGBA',i.size,(12,10,14,255)); k.putalpha(i.getchannel('A')); s.alpha_composite(k,(w,0)); s.alpha_composite(i.resize((130,190)),(w*2+15,40)); s.alpha_composite(k.resize((130,190)),(w*2+15,260)); s.convert('RGB').save('out/_duke.png')
