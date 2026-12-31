@@ -14,7 +14,7 @@ echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","si
 sed "s/@VERSION@/$version/" ios/Info.plist > "$app/Info.plist"
 xcrun actool "$icons" --compile "$app" --platform "$SDK" --minimum-deployment-target 15.0 --target-device iphone --app-icon AppIcon --output-partial-info-plist "$tmp/icons.plist" > "$tmp/actool.log" || { cat "$tmp/actool.log"; exit 1; }
 /usr/libexec/PlistBuddy -c "Merge $tmp/icons.plist" "$app/Info.plist"
-xcrun -sdk "$SDK" swiftc -parse-as-library -O $FLAGS -target "$TARGET" -framework UIKit -framework WebKit -framework AVFoundation ios/App.swift -o "$app/LiarsWelcome"
+xcrun -sdk "$SDK" swiftc -module-name LiarsWelcome -parse-as-library -O $FLAGS -target "$TARGET" -framework UIKit -framework WebKit -framework AVFoundation ios/App.swift -o "$app/LiarsWelcome"
 plutil -convert binary1 "$app/Info.plist"
 if [ "${1:-}" = sim ]; then
   cp tools/autoplay.js "$app/www/"

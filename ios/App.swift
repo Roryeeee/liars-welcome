@@ -5,17 +5,30 @@ import WebKit
 /// Shows the game full screen. Every file comes from inside the app; it never uses the network.
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
-
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Plays along with the player's own music, and stays quiet when the phone is on silent.
         try? AVAudioSession.sharedInstance().setCategory(.ambient)
-        let window = UIWindow(frame: UIScreen.main.bounds)
+        return true
+    }
+
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: nil, sessionRole: session.role)
+        config.delegateClass = SceneDelegate.self
+        return config
+    }
+}
+
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
         window.rootViewController = GameController()
         window.makeKeyAndVisible()
         self.window = window
-        return true
     }
 }
 
