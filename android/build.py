@@ -1,13 +1,14 @@
 """Packs the game into an Android app:  python android/build.py          (add  debug  to look inside it from this PC)
-Needs only Android Studio. Then:  adb install -r android/out/LiarsWelcome.apk"""
+Needs Android Studio on Windows, or ANDROID_HOME and JAVA_HOME anywhere else (GitHub uses that). Then:  adb install -r android/out/LiarsWelcome.apk"""
 import os, shutil, subprocess, sys, zipfile
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 import math
 R = Path(__file__).resolve().parent; SRC = R.parent; OUT = R / 'out'; GAME = OUT / 'www'; DEBUG = 'debug' in sys.argv
-SDK = Path(os.environ['LOCALAPPDATA']) / 'Android/Sdk'; JBR = Path('C:/Program Files/Android/Android Studio/jbr')
-T = sorted((SDK / 'build-tools').iterdir())[-1]; JAR = SDK / 'platforms/android-37.0/android.jar'; ENV = {**os.environ, 'JAVA_HOME': str(JBR), 'PATH': str(JBR / 'bin') + os.pathsep + os.environ['PATH']}
-VERSION = 10
+WIN = os.name == 'nt'; EXE = '.exe' if WIN else ''
+SDK = Path(os.environ['LOCALAPPDATA']) / 'Android/Sdk' if WIN else Path(os.environ['ANDROID_HOME']); JBR = Path('C:/Program Files/Android/Android Studio/jbr') if WIN else Path(os.environ['JAVA_HOME'])
+T = SDK / 'build-tools/37.0.0'; JAR = SDK / 'platforms/android-37.0/android.jar'; ENV = {**os.environ, 'JAVA_HOME': str(JBR), 'PATH': str(JBR / 'bin') + os.pathsep + os.environ['PATH']}
+VERSION = 11
 def run(*a):
     r = subprocess.run([str(x) for x in a], env=ENV, capture_output=True, text=True)
     if r.returncode: sys.exit(f'{Path(str(a[0])).name} failed:\n{r.stdout}\n{r.stderr}')
@@ -36,13 +37,15 @@ def gather():   # only the files the game needs
     for f in ('index.html', 'core.js', 'reason.js', 'art.js', 'tables.js', 'secrets.js', 'sound.js'): shutil.copy(SRC / f, GAME / f)
     shutil.copytree(SRC / 'cast', GAME / 'cast'); shutil.copytree(SRC / 'fonts', GAME / 'fonts')
 shutil.rmtree(OUT, ignore_errors=True); (OUT / 'classes').mkdir(parents=True); GAME.mkdir(); gather(); icon()
-run(T / 'aapt2.exe', 'compile', '--dir', R / 'res', '-o', OUT / 'res.zip')
-run(T / 'aapt2.exe', 'link', '-o', OUT / 'raw.apk', '-I', JAR, '--manifest', R / 'AndroidManifest.xml', '-A', GAME, '--min-sdk-version', 30, '--target-sdk-version', 37, '--version-code', VERSION, '--version-name', f'1.{VERSION}', *(['--debug-mode'] if DEBUG else []), OUT / 'res.zip')
-run(JBR / 'bin/javac.exe', '-source', 17, '-target', 17, '-Xlint:-options', '-classpath', JAR, '-d', OUT / 'classes', *R.glob('src/**/*.java'))
-run(JBR / 'bin/java.exe', '-cp', T / 'lib/d8.jar', 'com.android.tools.r8.D8', '--release', '--min-api', 30, '--lib', JAR, '--output', OUT, *(OUT / 'classes').rglob('*.class'))
+run(T / f'aapt2{EXE}', 'compile', '--dir', R / 'res', '-o', OUT / 'res.zip')
+run(T / f'aapt2{EXE}', 'link', '-o', OUT / 'raw.apk', '-I', JAR, '--manifest', R / 'AndroidManifest.xml', '-A', GAME, '--min-sdk-version', 30, '--target-sdk-version', 37, '--version-code', VERSION, '--version-name', f'1.{VERSION}', *(['--debug-mode'] if DEBUG else []), OUT / 'res.zip')
+run(JBR / f'bin/javac{EXE}', '-source', 17, '-target', 17, '-Xlint:-options', '-classpath', JAR, '-d', OUT / 'classes', *R.glob('src/**/*.java'))
+run(JBR / f'bin/java{EXE}', '-cp', T / 'lib/d8.jar', 'com.android.tools.r8.D8', '--release', '--min-api', 30, '--lib', JAR, '--output', OUT, *(OUT / 'classes').rglob('*.class'))
 with zipfile.ZipFile(OUT / 'raw.apk', 'a', zipfile.ZIP_DEFLATED) as z: z.write(OUT / 'classes.dex', 'classes.dex')
-run(T / 'zipalign.exe', '-f', '-P', 16, 4, OUT / 'raw.apk', OUT / 'aligned.apk')
-run(JBR / 'bin/java.exe', '-jar', T / 'lib/apksigner.jar', 'sign', '--ks', Path.home() / '.android/debug.keystore', '--ks-pass', 'pass:android', '--ks-key-alias', 'androiddebugkey', '--out', OUT / 'LiarsWelcome.apk', OUT / 'aligned.apk')
-print(run(JBR / 'bin/java.exe', '-jar', T / 'lib/apksigner.jar', 'verify', '--verbose', OUT / 'LiarsWelcome.apk').splitlines()[0])
+run(T / f'zipalign{EXE}', '-f', '-P', 16, 4, OUT / 'raw.apk', OUT / 'aligned.apk')
+# A test key, so the app is signed the same way on any computer. The lineage lets it update copies signed with this PC's old key.
+# The Play Store needs a private key instead, which must never be put in this folder.
+run(JBR / f'bin/java{EXE}', '-jar', T / 'lib/apksigner.jar', 'sign', '--v1-signing-enabled', 'false', '--v2-signing-enabled', 'false', '--lineage', R / 'test.lineage', '--rotation-min-sdk-version', 28, '--ks', R / 'test.keystore', '--ks-pass', 'pass:android', '--ks-key-alias', 'liars-test', '--out', OUT / 'LiarsWelcome.apk', OUT / 'aligned.apk')
+print(run(JBR / f'bin/java{EXE}', '-jar', T / 'lib/apksigner.jar', 'verify', '--verbose', OUT / 'LiarsWelcome.apk').splitlines()[0])
 for f in ('raw.apk', 'aligned.apk', 'res.zip', 'classes.dex', 'LiarsWelcome.apk.idsig'): (OUT / f).unlink(missing_ok=True)
 shutil.rmtree(OUT / 'classes'); shutil.rmtree(GAME); print(OUT / 'LiarsWelcome.apk', round((OUT / 'LiarsWelcome.apk').stat().st_size / 1048576, 1), 'MB', 'debug' if DEBUG else '')

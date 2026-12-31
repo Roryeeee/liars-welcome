@@ -1,0 +1,78 @@
+name: Build the app
+# Every push proves the tables are fair, builds the Android app and plays table 1 on a virtual phone.
+# To release: raise VERSION in android/build.py, update release-notes.md, then  git tag v1.12 && git push origin main v1.12
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['character_prompts*.md', 'design.md', 'style.md', 'studio/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tables:
+    name: Every table is fair
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: |
+          pids=()
+          for a in "LEVELS 0 1" "ENDLESS 0 1" "DAILY 0 2" "DAILY 1 2"; do node test.js $a & pids+=($!); done
+          for i in 0 1; do node test_days.js $i 2 & pids+=($!); done
+          for p in "${pids[@]}"; do wait "$p" || bad=1; done
+          exit ${bad:-0}
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - name: The tag must match the version inside the app
+        if: startsWith(github.ref, 'refs/tags/')
+        run: '[ "$GITHUB_REF_NAME" = "v1.$(sed -n "s/^VERSION = //p" android/build.py)" ]'
+      - run: |
+          (yes 2>/dev/null || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;37.0.0" "platforms;android-37.0" > sdk.log 2>&1 || { tail -20 sdk.log; exit 1; }
+          python3 -m venv venv && venv/bin/pip install -q pillow && venv/bin/python android/build.py
+      - uses: actions/upload-artifact@v7
+        with: { name: LiarsWelcome-android, path: android/out/LiarsWelcome.apk, if-no-files-found: error }
+
+  android-phone:
+    name: Play table 1 on a virtual Android phone
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: LiarsWelcome-android }
+      - run: |
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          bash tools/start-android.sh && python3 tools/try-android.py LiarsWelcome.apk pictures
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: pictures-android, path: pictures, if-no-files-found: ignore }
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [tables, android-phone]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: LiarsWelcome-android }
+      - run: gh release create "$GITHUB_REF_NAME" LiarsWelcome.apk --title "Liars Welcome ${GITHUB_REF_NAME#v}" --notes-file release-notes.md
+        env: { GH_TOKEN: '${{ github.token }}' }

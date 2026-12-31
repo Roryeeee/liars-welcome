@@ -8,6 +8,7 @@ backup_v*/
 # never upload keys
 *.jks
 *.keystore
+!android/test.keystore
 *.p12
 *.pem
 .env*
