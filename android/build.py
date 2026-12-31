@@ -8,7 +8,7 @@ R = Path(__file__).resolve().parent; SRC = R.parent; OUT = R / 'out'; GAME = OUT
 WIN = os.name == 'nt'; EXE = '.exe' if WIN else ''
 SDK = Path(os.environ['LOCALAPPDATA']) / 'Android/Sdk' if WIN else Path(os.environ['ANDROID_HOME']); JBR = Path('C:/Program Files/Android/Android Studio/jbr') if WIN else Path(os.environ['JAVA_HOME'])
 T = SDK / 'build-tools/37.0.0'; JAR = SDK / 'platforms/android-37.0/android.jar'; ENV = {**os.environ, 'JAVA_HOME': str(JBR), 'PATH': str(JBR / 'bin') + os.pathsep + os.environ['PATH']}
-VERSION = 11
+VERSION = 12
 def run(*a):
     r = subprocess.run([str(x) for x in a], env=ENV, capture_output=True, text=True)
     if r.returncode: sys.exit(f'{Path(str(a[0])).name} failed:\n{r.stdout}\n{r.stderr}')
@@ -32,6 +32,7 @@ def icon():   # the liar's card from the title: black, masked, with honest cards
     M = Image.new('RGBA', (N, N)); D = ImageDraw.Draw(M); z = 3.05 * k; at = lambda pts: [(c + x * z, c + y * z) for x, y in pts]
     D_ = lambda t, fill, w: (D.polygon(at(bez(t)), fill=fill), D.line(at(bez(t)) + at(bez(t))[:2], fill='#ffd071', width=round(w * z), joint='curve'))
     D_('0 -6 8 -13 24 -14 31 -8 31 3 23 11 13 10 7 9 4 4 0 4 -4 4 -7 9 -13 10 -23 11 -31 3 -31 -8 -24 -14 -8 -13 0 -6', '#d11a2e', 2); D_('-22 -2 -17 -8 -10 -6 -8 -1 -12 4 -19 4 -22 -2', '#1a0509', 1.2); D_('22 -2 17 -8 10 -6 8 -1 12 4 19 4 22 -2', '#1a0509', 1.2); put(M, 0, 0, -78)
+    Image.alpha_composite(back.convert('RGBA'), front).crop((72 * k, 72 * k, 360 * k, 360 * k)).resize((1024, 1024), Image.LANCZOS).convert('RGB').save(SRC / 'ios/icon.png')   # the iPhone icon
     back = back.resize((n, n), Image.LANCZOS); front = front.resize((n, n), Image.LANCZOS); back.save(R / 'res/drawable-nodpi/icon_back.png'); front.save(R / 'res/drawable-nodpi/icon_front.png'); Image.alpha_composite(back.convert('RGBA'), front).crop((72, 72, 360, 360)).save(OUT / 'icon_preview.png')
 def gather():   # only the files the game needs
     for f in ('index.html', 'core.js', 'reason.js', 'art.js', 'tables.js', 'secrets.js', 'sound.js'): shutil.copy(SRC / f, GAME / f)

@@ -241,7 +241,7 @@ const play = (k, ...a) => { if (S && save.sound) S[k](...a); }, buzz = n => { if
 function tune() { if (!S) return; if (save.music && !($('#game').hidden && $('#end').hidden)) S.start(); else S.stop(); }
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 document.addEventListener('click', e => { if (e.target.closest('button:not(.g)')) play('tap'); });
-addEventListener('pointerdown', wake, true);
+addEventListener('pointerdown', wake, true); addEventListener('pointerup', wake, true);   // iPhones only allow sound once a finger lifts
 // ---- tables ----
 function unpack(t) { const G = t.g.split(' ').map(x => ({ s: +x[0], c: +x[1], k: +x[2], lie: x[3] === '1', w: +x[4] || 0 })); return { shape: t.r.split('/'), G, pins: t.p, start: t.s }; }
 // the same table with other suits, for endless: just as fair, looks new

@@ -1,5 +1,6 @@
 # built files, made again by android/build.py
 android/out/
+ios/out/
 # 3D working files, 438 MB, too big for GitHub
 studio/out/
 __pycache__/

@@ -1,9 +1,7 @@
-The first test release of Liars Welcome, a seating puzzle where some of the guests are lying.
+Liars Welcome is now on iPhone as well as Android. The game is the same on both.
 
-- 30 tables across two parties, with couples joining at the wedding
-- A new daily table for every day of the year, and an endless mode
-- 16 guests with 48 secrets to tell, and an ending that reveals the host
+**Android (11 or newer):** open `LiarsWelcome.apk` on the phone. Android will warn you that it isn't from the Play Store.
 
-**To install:** open `LiarsWelcome.apk` on an Android phone (Android 11 or newer). Android will warn you that it isn't from the Play Store.
+**iPhone (iOS 15 or newer):** `LiarsWelcome-unsigned.ipa` has to be signed with an Apple account before it installs, for example with Sideloadly on a computer. With a free Apple account it stops opening after 7 days and has to be installed again.
 
 This is a test version. The guest artwork is not final.

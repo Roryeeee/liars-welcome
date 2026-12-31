@@ -1,6 +1,7 @@
 name: Build the app
-# Every push proves the tables are fair, builds the Android app and plays table 1 on a virtual phone.
-# To release: raise VERSION in android/build.py, update release-notes.md, then  git tag v1.12 && git push origin main v1.12
+# Every push proves the tables are fair, builds the Android app and plays table 1 on a virtual phone. The Mac machine costs ten
+# times as many minutes, so the iPhone app is built for version tags or by hand from the Actions tab.
+# To release: raise VERSION in android/build.py, update release-notes.md, then  git tag v1.13 && git push origin main v1.13
 on:
   push:
     branches: [main]
@@ -62,10 +63,25 @@ jobs:
         if: always()
         with: { name: pictures-android, path: pictures, if-no-files-found: ignore }
 
+  ios:
+    name: iPhone, and play the whole game on a virtual one
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash ios/build.sh && bash ios/build.sh sim
+      - uses: actions/upload-artifact@v7
+        with: { name: LiarsWelcome-iphone, path: ios/out/LiarsWelcome-unsigned.ipa, if-no-files-found: error }
+      - run: bash tools/try-ios.sh ios/out/LiarsWelcome.app pictures
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: pictures-iphone, path: pictures, if-no-files-found: ignore }
+
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [tables, android-phone]
+    needs: [tables, android-phone, ios]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -73,6 +89,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
-        with: { name: LiarsWelcome-android }
-      - run: gh release create "$GITHUB_REF_NAME" LiarsWelcome.apk --title "Liars Welcome ${GITHUB_REF_NAME#v}" --notes-file release-notes.md
+        with: { pattern: 'LiarsWelcome-*', merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" LiarsWelcome.apk LiarsWelcome-unsigned.ipa --title "Liars Welcome ${GITHUB_REF_NAME#v}" --notes-file release-notes.md
         env: { GH_TOKEN: '${{ github.token }}' }
