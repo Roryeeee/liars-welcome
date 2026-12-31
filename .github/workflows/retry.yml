@@ -1,0 +1,20 @@
+name: Ask again for a Mac
+# GitHub gives up on a job that has waited 15 minutes for a free Mac. When that happens, this asks again, up to 12 times.
+on:
+  workflow_run: { workflows: [Build the app], types: [completed] }
+permissions:
+  actions: write
+jobs:
+  retry:
+    if: github.event.workflow_run.event != 'push' || startsWith(github.event.workflow_run.head_branch, 'v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ID: ${{ github.event.workflow_run.id }}
+      TRY: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      - run: |
+          mac=$(gh api "repos/$GH_REPO/actions/runs/$ID/jobs" --jq '.jobs[] | select((.name | startswith("iPhone")) and .conclusion == "cancelled" and (.runner_id // 0) == 0) | .id')
+          if [ -n "$mac" ] && [ "$TRY" -lt 12 ]; then gh run rerun "$ID" --job "$mac"; echo "no Mac was free on try $TRY: asked again"; else echo "nothing to do"; fi
