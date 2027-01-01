@@ -65,11 +65,11 @@ body.finale{--bg:#2a0d24;--dk:#120510;--md:#6b2349}
 .face{display:block;position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--dk)}
 .mirror svg{position:absolute;left:-9%;top:-14%;width:118%}
 .face img{position:absolute;left:0;top:0;width:100%;height:auto}
-.unmet .face img{filter:brightness(0);opacity:.55}
+.unmet .face img{filter:grayscale(1) brightness(.7) contrast(.8) blur(4px);transform:scale(1.12)}
 .fresh .face{box-shadow:0 0 0 3px var(--gold)}
 .pips{display:flex;justify-content:center;gap:4px;margin:6px 0 4px}.pips i{width:8px;height:8px;border-radius:50%;background:#0006}.pips i.on{background:var(--gold)}
 #book>p{text-align:center;padding:6px 0 0}
-#who .face{width:104px;margin:auto}#who h2{text-align:center;font-size:27px}
+#who .face{width:min(62vw,250px,calc((100vh - 435px)*.685));aspect-ratio:640/934;margin:auto;border-radius:12px;box-shadow:0 0 0 2px var(--gold),0 10px 26px #0009}#who h2{text-align:center;font-size:27px}
 #who li{display:block;background:var(--bg);border-radius:16px;padding:13px 16px;margin:0 0 10px}#who li.shut{opacity:.72}
 /* brass and lacquer */
 .go,.soft,.grid button,.tog{border:1px solid transparent;border-image:var(--p) 16 fill/16px stretch;background:none;box-shadow:none;border-radius:0}
@@ -130,7 +130,7 @@ body.finale{--bg:#2a0d24;--dk:#120510;--md:#6b2349}
 .g svg{transition:transform .12s}.g{position:absolute;left:0;top:0;padding:0;border-radius:10%/6.85%;min-height:0;touch-action:none;transition:transform .26s cubic-bezier(.3,1.3,.5,1)}
 .g svg{display:block;width:100%;height:100%;overflow:visible}
 .shade{fill:#07050d;opacity:0;transition:opacity .3s}.frame{fill:none;stroke:#e9b54a;stroke-width:3;transition:stroke .3s}
-.g .shade{opacity:.16}.g .frame{stroke:#7a6a58;stroke-width:2}.g.up .shade,.g.sel .shade{opacity:.06}
+.g .shade{opacity:.05}.g .frame{stroke:#7a6a58;stroke-width:2}.g.up .shade,.g.sel .shade{opacity:0}
 .mini{transition:transform .28s cubic-bezier(.3,1.7,.5,1)}.mini .face_{transition:fill .25s,stroke .25s}
 .mini.got{transform:translateY(-7px)}.mini.got .face_{fill:#fffaf0;stroke:#ffc94d;stroke-width:2.6px}
 .hand.much .mini{transform:translateY(-2px) rotate(-7deg)}.hand.much .face_{fill:#fffaf0;stroke:#ff3b4e;stroke-width:3px}
@@ -154,6 +154,13 @@ body.finale{--bg:#2a0d24;--dk:#120510;--md:#6b2349}
 #hand{position:absolute;left:0;top:0;width:46px;height:46px;margin:-6px 0 0 -14px;pointer-events:none;z-index:12;animation:hand 2.4s infinite ease-in-out}
 @keyframes hand{0%,12%{transform:translate(var(--ax),var(--ay)) scale(1.2);opacity:0}25%{transform:translate(var(--ax),var(--ay));opacity:1}65%{transform:translate(var(--bx),var(--by));opacity:1}80%,100%{transform:translate(var(--bx),var(--by)) scale(1.2);opacity:0}}
 #say{min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;padding:0 4px 10px}
+#guide{background:var(--dk);border-radius:20px;box-shadow:0 0 0 1.5px #d9a44199;padding:16px 16px 12px;animation:rise .3s}
+#g-text{margin:0;min-height:4.2em;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;line-height:1.38;text-wrap:balance}
+#guide>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:54px;margin-top:6px}#g-skip{grid-column:1;justify-self:start;font-size:15px;padding:8px 6px;min-height:48px}#g-next{grid-column:3;justify-self:end;min-width:104px}
+#g-dots{grid-column:2;display:flex;gap:7px}#g-dots i{width:8px;height:8px;border-radius:50%;background:#fff3;transition:background .2s}#g-dots i.on{background:var(--gold)}
+#room.dim .g:not(.spot) .shade{opacity:.68}#room.dim .g:not(.spot) .frame{stroke:#4a4038}.g.spot .ring{stroke:#fff6e2;stroke-width:5}.link.hot{background:#fff6e2;box-shadow:0 0 12px #fff6e288}
+.g[data-part=tab] .tab,.g[data-part=hand] .hand,.g[data-part=lock] .lock{animation:look 1.1s infinite ease-in-out;transform-box:fill-box}.g[data-part=tab] .tab{transform-origin:0 0}.g .hand{transform-origin:50% 100%}.g .lock{transform-origin:100% 0}
+@keyframes look{50%{transform:scale(1.28)}}
 #tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #tools button{min-height:56px;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 4px;font-size:16px}
 #tools button:disabled{opacity:.45}
@@ -205,6 +212,7 @@ body.finale{--bg:#2a0d24;--dk:#120510;--md:#6b2349}
   <div id="dots" role="img"></div>
   <div id="room"></div>
   <p id="say" aria-live="polite"></p>
+  <div id="guide" hidden><p id="g-text" aria-live="polite"></p><div><button id="g-skip" class="text">Skip guide</button><span id="g-dots" aria-hidden="true"></span><button id="g-next" class="soft">Next</button></div></div>
   <div id="tools">
     <button id="undo" class="soft"><svg class="i" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h9a6 6 0 0 1 0 12H8"/></svg>Undo</button>
     <button id="hint" class="soft"><svg class="i" viewBox="0 0 24 24"><path d="M9 17c0-3-3-4-3-8a6 6 0 0 1 12 0c0 4-3 5-3 8zM10 21h4"/></svg>Hint</button>
@@ -222,6 +230,7 @@ body.finale{--bg:#2a0d24;--dk:#120510;--md:#6b2349}
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="s-t" hidden><div>
   <h2 id="s-t">How to play</h2>
   <ul id="rules"></ul>
+  <button class="soft" id="s-guide">Play the guide</button>
   <button class="tog" id="t-sound" role="switch">Sound<i></i></button>
   <button class="tog" id="t-music" role="switch">Music<i></i></button>
   <button class="tog" id="t-buzz" role="switch">Vibration<i></i></button>
@@ -273,10 +282,10 @@ const pips = (v, of = 3) => `<span class="pips">${Array.from({ length: of }, (_,
 const CUP = '<path class="fizz" d="M9 13c1 9 5 14 11 14s10-5 11-14z"/><path class="cup" d="M6 5h28c0 14-5 22-14 22S6 19 6 5zM20 27v14M11 43h18"/>';
 function book() {
   show('book'); const told = save.told.reduce((a, v) => a + (v || 0), 0); $('#b-note').textContent = told === Secrets.total ? 'You know every secret. The host was you.' : told ? `${told} of ${Secrets.total} secrets. ${save.host ? 'You are the host.' : 'Nobody has met the host.'}` : 'Seat guests well and they start to tell you things.';
-  $('#faces').innerHTML = Array.from({ length: Art.count }, (_, i) => `<button data-w="${i}" class="${save.met[i] ? '' : 'unmet'} ${save.fresh.includes(i) ? 'fresh' : ''}"><span class="face"><img src="${Art.src(i, 0)}" alt=""></span>${pips(save.told[i] || 0)}${save.met[i] ? Art.name(i) : 'Not met yet'}</button>`).join('') + (save.host ? `<button data-w="host" aria-label="You, the host. Watch the ending again"><span class="face mirror">${hostCard(save.host === 2)}</span>${pips(3)}You, the host</button>` : '');
+  $('#faces').innerHTML = Array.from({ length: Art.count }, (_, i) => `<button data-w="${i}" class="${save.met[i] ? '' : 'unmet'} ${save.fresh.includes(i) ? 'fresh' : ''}"><span class="face"><img src="${Art.face(i)}" alt=""></span>${pips(save.told[i] || 0)}${save.met[i] ? Art.name(i) : 'Not met yet'}</button>`).join('') + (save.host ? `<button data-w="host" aria-label="You, the host. Watch the ending again"><span class="face mirror">${hostCard(save.host === 2)}</span>${pips(3)}You, the host</button>` : '');
 }
 function meet(i) {
-  const t = save.told[i] || 0, m = save.met[i] || 0; $('#who img').src = Art.src(i, 0); $('#who .face').parentNode.classList.toggle('unmet', !m); $('#w-n').textContent = m ? Art.name(i) : 'Not met yet';
+  const t = save.told[i] || 0, m = save.met[i] || 0; $('#who img').src = Art.full(i); $('#who .face').parentNode.classList.toggle('unmet', !m); $('#w-n').textContent = m ? Art.name(i) : 'Not met yet';
   $('#who ul').innerHTML = Secrets.list[i].map((s, k) => k < t ? `<li>“${s}”</li>` : `<li class="shut">${k > t ? 'Another secret after that' : m >= Secrets.NEED[k] ? 'Ready to talk at your next table together' : `Solve ${n(Secrets.NEED[k] - m, 'more table')} together`}</li>`).join('');
   save.fresh = save.fresh.filter(v => v !== i); keep(); $('#who').hidden = false; $('#who .go').focus({ preventScroll: true });
 }
@@ -308,7 +317,7 @@ const STORY = [
   { h: 'Liars welcome', card: 'up', done: 1 }];
 function ending() {
   clearTimeout(timer); act = 0; truth = null; show('end'); theme('finale'); document.body.style.setProperty('--lit', .15);
-  $('#stage').innerHTML = `<div class="cloth"></div>${SEAT.map(([x, y], i) => `<span class="face" style="left:${x}%;top:${y}%"><img src="${Art.src(i, 0)}" alt=""></span>`).join('')}${CHAIR}<button id="mine" class="away" aria-label="Your card" disabled><span class="flip">${BACK}${hostCard(false)}</span></button>`;
+  $('#stage').innerHTML = `<div class="cloth"></div>${SEAT.map(([x, y], i) => `<span class="face" style="left:${x}%;top:${y}%"><img src="${Art.face(i)}" alt=""></span>`).join('')}${CHAIR}<button id="mine" class="away" aria-label="Your card" disabled><span class="flip">${BACK}${hostCard(false)}</span></button>`;
   $('#mine').onclick = e => { e.stopPropagation(); if (STORY[act].card === 'ask') step(); }; scene();
 }
 function step() { if (Date.now() < calm || STORY[act].pick || STORY[act].done) return; act++; scene(); }
@@ -342,7 +351,7 @@ function load(m, i) {
   if (m === 'levels') { lv = Math.min(i, save.open, LEVELS.length - 1); P = unpack(LEVELS[lv]); theme(PARTY[Math.floor(lv / 15)][1]); $('#where').textContent = `Table ${lv + 1}`; }
   else if (m === 'daily') { P = daily(day()); theme('daily'); $('#where').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long' }); }
   else { const r = save.run, k = r < 40 ? r * 3 + r * 7 % 3 : (r * 67) % ENDLESS.length; P = disguise(unpack(ENDLESS[k]), r + 1); theme('endless'); $('#where').textContent = `Endless ${r + 1}`; }
-  R = Core.room(P.shape); plan = Reason.reason(R, P.G, P.pins); const c = save.cur[mode], old = c && c.id === idOf() && c.seats.length === P.G.length;
+  R = Core.room(P.shape); plan = Reason.reason(R, P.G, P.pins); const c = guided() ? null : save.cur[mode], old = c && c.id === idOf() && c.seats.length === P.G.length;
   seats = old ? c.seats.slice() : P.start.slice(); swaps = old ? c.swaps : 0; hints = old ? c.hints : 0; past = []; won = false; sel = -1; tip = null; drag = null; was = 0; par = fewest(); show('game'); build();
 }
 function store() { save.cur[mode] = { id: idOf(), seats, swaps, hints }; keep(); }
@@ -350,12 +359,38 @@ function build() {
   room.innerHTML = ''; const pins = new Set(P.pins); who = Core.mix(Array.from({ length: Art.count }, (_, i) => i), Core.rand(mode === 'levels' ? lv + 5 : mode === 'daily' ? day() : save.run + 900));
   els = P.G.map((g, i) => { const b = document.createElement('button'); b.className = 'g'; b.innerHTML = card(g, who[i], pins.has(i)); room.append(b); b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(seats.indexOf(i)); } }; return b; });
   $('#dots').innerHTML = '<i></i>'.repeat(P.G.length); $('#won').hidden = true; $('#tools').hidden = $('#say').hidden = false; size(); paint(true); talk(note());
-  if (mode === 'levels' && lv === 0 && !swaps) { const [a, b] = move(plan.order[0]) || [0, 1], h = document.createElement('div'); h.id = 'hand'; h.innerHTML = '<svg viewBox="0 0 46 46"><path d="M14 6c3 0 4 2 4 4v12l10 2c5 1 7 4 6 9l-2 9H17L7 29c-2-3 2-6 5-3l-2-16c0-2 1-4 4-4z" transform="translate(4 0)" fill="#fffaf0" stroke="#2b1a22" stroke-width="2.500" stroke-linejoin="round"/></svg>'; const f = (k, i) => { h.style.setProperty('--' + k + 'x', pos[i].x + cw / 2 + 'px'); h.style.setProperty('--' + k + 'y', pos[i].y + ch * .6 + 'px'); }; f('a', a); f('b', b); room.append(h); }
+  lead();
 }
 let who = [], was = 0, par = 0;
+// ---- the guide on tables 1 to 3: it lights one thing at a time, then hands over ----
+let coach = null, teach = false;
+const guided = () => mode === 'levels' && lv < 3 && (teach || (lv === save.open && !save.taught));
+function lessons() {
+  const at = f => seats.findIndex(k => f(P.G[k], k)), name = i => Art.name(who[seats[i]]), g = i => P.G[seats[i]], w = (i, k = g(i).k) => `${k} ${k === 1 ? SUIT[g(i).c].n : SUIT[g(i).c].many}`, a = lv === 0 ? at(q => q.k === 2) : lv === 1 ? at((q, k) => P.pins.includes(k)) : at(q => q.lie);
+  if (lv === 0) return [{ on: [a], part: 'tab', text: `This is ${name(a)}. The corner shows their own suit, a ${SUIT[g(a).s].n}.` }, { on: [a], part: 'hand', text: `Their cards show who they want sitting beside them: ${w(a)}.` }, { go: [a, 1], text: `Only ${w(a, 1)} is beside them here. Drag ${name(a)} into the middle.` }, { end: 'Gold frames mean everyone is happy. That’s how you win.' }];
+  if (lv === 1) return [{ on: [a], part: 'lock', text: `${name(a)} has a lock, so they can’t move. Everyone else can.` }, { on: [a, ...R.near[a]], from: a, text: '“Beside” means joined by a line: left, right, above or below. Corners don’t count.' }, { text: 'Everyone wants 2 of the other suit beside them. One swap does it. Your turn!' }, { end: 'You worked that one out yourself.' }];
+  return [{ on: [a], text: `${name(a)} is wearing a mask. That means they’re a liar.` }, { on: [a, ...R.near[a]], from: a, part: 'hand', text: `They claim ${w(a)} sits beside them. Liars are only happy when what they say is wrong.` }, { text: `Right now it’s true, and that won’t do. Swap two guests so ${name(a)} is wrong and everyone else is right.` }, { end: 'A lie, seated perfectly. You know the rules now.' }];
+}
+function lead() {
+  coach = null; $('#guide').hidden = true; room.classList.remove('dim'); if (!guided()) return; coach = { steps: lessons(), k: -1, since: 0 }; $('#tools').hidden = $('#say').hidden = true; $('#guide').hidden = false; $('#g-skip').hidden = false; size(); onward();
+}
+function onward() {
+  if (!coach || Date.now() - coach.since < 350) return; if (coach.k >= 0) play('lift'); coach.k++; coach.since = Date.now(); const t = coach.steps[coach.k]; coach.act = !t.on; coach.text = t.text; coach.go = t.go; shine();
+  $('#g-text').innerHTML = t.text; $('#g-dots').innerHTML = coach.steps.slice(0, 3).map((_, i) => `<i class="${i <= coach.k ? 'on' : ''}"></i>`).join(''); $('#g-next').hidden = coach.act;
+}
+function shine() {   // dims the room and lights the guests this step is about
+  const t = coach.steps[coach.k], on = t.on || []; room.classList.toggle('dim', !!t.on); els.forEach((e, k) => { const i = seats.indexOf(k); e.classList.toggle('spot', on.includes(i)); e.dataset.part = i === on[0] && t.part || ''; }); room.querySelectorAll('.link').forEach(e => e.classList.toggle('hot', 'from' in t && [e.dataset.a, e.dataset.b].includes(String(t.from)))); point(coach.go);
+}
+function point(m) {   // a hand that shows the move
+  const o = $('#hand'); if (o) o.remove(); els.forEach(e => e.classList.remove('tip')); if (!m) return; const h = document.createElement('div'); h.id = 'hand'; h.innerHTML = '<svg viewBox="0 0 46 46"><path d="M14 6c3 0 4 2 4 4v12l10 2c5 1 7 4 6 9l-2 9H17L7 29c-2-3 2-6 5-3l-2-16c0-2 1-4 4-4z" transform="translate(4 0)" fill="#fffaf0" stroke="#2b1a22" stroke-width="2.500" stroke-linejoin="round"/></svg>';
+  m.forEach((i, k) => { h.style.setProperty('--' + 'ab'[k] + 'x', pos[i].x + cw / 2 + 'px'); h.style.setProperty('--' + 'ab'[k] + 'y', pos[i].y + ch * .6 + 'px'); els[seats[i]].classList.add('tip'); }); room.append(h);
+}
+function retry() { coach.go = move(plan.order.find(q => typeAt(q.seat) !== q.type)); coach.text = 'Not quite, but nothing is lost. Follow the hand.'; $('#g-text').innerHTML = coach.text; point(coach.go); }
+function graduate() { const t = coach.steps[3]; coach = null; point(); $('#g-text').innerHTML = t.end; $('#g-next').hidden = $('#g-skip').hidden = true; $('#g-dots').innerHTML = '<i class="on"></i>'.repeat(3); if (lv === 2) { save.taught = 1; teach = false; } }
+function dismiss() { save.taught = 1; teach = false; keep(); point(); els.forEach(e => { e.classList.remove('spot'); e.dataset.part = ''; }); room.querySelectorAll('.link').forEach(e => e.classList.remove('hot')); lead(); $('#tools').hidden = $('#say').hidden = false; size(); talk(note()); }
 function fewest() { const keepS = seats; seats = P.start.slice(); let k = 0; for (; k < 60; k++) { const o = plan.order.find(q => typeAt(q.seat) !== q.type), m = move(o); if (!m) break; [seats[m[0]], seats[m[1]]] = [seats[m[1]], seats[m[0]]]; } seats = keepS; return k; }
 const cups = () => !hints && swaps <= par + Math.max(1, Math.ceil(par / 2)) ? 3 : hints < 3 && swaps <= par * 4 ? 2 : 1;
-const talk = t => { $('#say').innerHTML = t || ''; };
+const talk = t => { if (coach) $('#g-text').innerHTML = t || coach.text; else $('#say').innerHTML = t || ''; };
 function note() {
   if (mode !== 'levels') return ''; const first = f => f(P) && !LEVELS.slice(0, lv).some(t => f(unpack(t)));
   if (lv === 0) return 'Drag guests to swap seats. Each one wants the cards they hold sitting beside them.';
@@ -403,9 +438,9 @@ function clearTip() { tip = null; els.forEach(e => e.classList.remove('tip')); }
 function shakeNo(i) { const e = els[seats[i]]; e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); play('no'); talk('That guest is locked in place.'); }
 function swap(a, b) {
   if (a === b || won) return; if (stuck(a) || stuck(b)) return shakeNo(stuck(a) ? a : b);
-  past.push(seats.slice()); [seats[a], seats[b]] = [seats[b], seats[a]]; swaps++; sel = -1; clearTip(); const h = $('#hand'); if (h) h.remove(); play('set'); buzz(8); place(); talk(''); mark(); paint(); if (!won) store();
+  past.push(seats.slice()); [seats[a], seats[b]] = [seats[b], seats[a]]; swaps++; sel = -1; clearTip(); const h = $('#hand'); if (h) h.remove(); play('set'); buzz(8); place(); talk(''); mark(); paint(); if (!won) { store(); if (coach) retry(); }
 }
-function pick(i) { if (won) return; if (sel >= 0 && sel !== i && !stuck(sel) && !stuck(i)) return swap(sel, i); sel = sel === i ? -1 : i; play('lift'); mark(); if (!tip) talk(sel < 0 ? '' : needs(sel)); }
+function pick(i) { if (won) return; if (coach && !coach.act) return onward(); if (sel >= 0 && sel !== i && !stuck(sel) && !stuck(i)) return swap(sel, i); sel = sel === i ? -1 : i; play('lift'); mark(); if (!tip) talk(sel < 0 ? '' : needs(sel)); }
 function flecks() {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const b = room.getBoundingClientRect(), C = ['#ffc94d', '#fff1d6', '#ff6b82', '#45d3a0'];
   for (let i = 0; i < 30; i++) { const e = document.createElement('i'), q = pos[i % pos.length], a = Math.random() * 6.28; e.className = 'fleck'; e.style.cssText = `background:${C[i % 4]};--x:${q.x + cw / 2}px;--y:${q.y + ch * .3}px;--dx:${Math.cos(a) * 120}px;--dy:${Math.sin(a) * 90 + 90}px;--r:${Math.random() * 900 - 450}deg;animation-delay:${Math.random() * .25}s`; room.append(e); setTimeout(() => e.remove(), 2000); }
@@ -417,15 +452,15 @@ function tell() {
   save.wait = 0; if (left(near) > 90) return { i: near, quip: Art.line(near) }; const k = save.told[near] || 0, base = k ? T[k - 1] : 0, l = Math.max(1, left(near)), f = v => Math.max(0, Math.min(1, (v - base) / (T[k] - base))); return { i: near, left: l, to: Math.min(.94, f(save.met[near])), from: f(save.met[near] - 1) };
 }
 function win() {
-  won = true; sel = -1; mark(); const first = mode === 'daily' && !(save.day && save.day.d === day()), endParty = mode === 'levels' && lv % 15 === 14 && lv === save.open, last = mode === 'levels' && lv === LEVELS.length - 1, c = cups(), again = mode === 'daily' && !first;
+  won = true; sel = -1; mark(); if (coach) graduate(); const first = mode === 'daily' && !(save.day && save.day.d === day()), endParty = mode === 'levels' && lv % 15 === 14 && lv === save.open, last = mode === 'levels' && lv === LEVELS.length - 1, c = cups(), again = mode === 'daily' && !first;
   play('win', seats.length); flecks(); seats.forEach((g, i) => { setTimeout(() => els[g] && els[g].classList.add('win'), 320 + i * 55); }); buzz([10, 60, 10, 60, 25]);
   if (mode === 'levels') { save.cups[lv] = Math.max(save.cups[lv] || 0, c); if (save.open === lv) save.open++; } if (first) { save.day = { d: day(), swaps, hints }; runOn(); }
   if (mode === 'endless') { save.run++; save.run3 = hints ? 0 : save.run3 + 1; save.best = Math.max(save.best, save.run3); } delete save.cur[mode]; const t = again ? { i: who[seats[0]], quip: Art.line(who[seats[0]]) } : tell(); keep();
   timer = setTimeout(() => {
-    $('#tools').hidden = $('#say').hidden = true; const w = $('#won'); w.hidden = false; w.querySelector('h2').textContent = endParty ? `${PARTY[Math.floor(lv / 15)][0]}: complete` : c === 3 ? 'Flawless seating' : 'Everyone’s happy';
+    $('#tools').hidden = $('#say').hidden = $('#guide').hidden = true; const w = $('#won'); w.hidden = false; w.querySelector('h2').textContent = endParty ? `${PARTY[Math.floor(lv / 15)][0]}: complete` : c === 3 ? 'Flawless seating' : 'Everyone’s happy';
     $('#cups').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 40 46" class="${i < c ? 'full' : ''}" style="animation-delay:${.15 + i * .24}s">${CUP}</svg>`).join(''); $('#cups').setAttribute('aria-label', `${c} of 3 glasses`); for (let i = 0; i < c; i++) play('pour', i, .15 + i * .24);
     const goal = par + Math.max(1, Math.ceil(par / 2)); $('#tally').textContent = mode === 'endless' && save.run3 > 1 ? `${save.run3} in a row without hints. Best ${save.best}.` : mode === 'daily' ? `${n(swaps, 'swap')}. ${n(streak(), 'day')} running.` : c === 3 ? `${n(swaps, 'swap')}, no hints` : hints ? `${n(swaps, 'swap')}. No hints earns the third glass.`.replace('third glass', c === 2 ? 'third glass' : 'full three') : `${n(swaps, 'swap')}. ${goal} or fewer earns three glasses.`;
-    const b = $('#tale'); b.className = t.line ? 'told' : ''; b.innerHTML = `<span class="face"><img src="${Art.src(t.i, 0)}" alt=""></span><span>${t.line ? `<b>${Art.name(t.i)} tells you a secret</b>“${t.line}”` : t.quip ? `<b>${Art.name(t.i)}</b>“${t.quip}”` : `<b>${Art.name(t.i)}</b>${t.left === 1 ? 'One more table until a secret' : `${t.left} more tables until a secret`}<span class="bar"><i style="width:${t.to * 100}%;--from:${t.to ? t.from / t.to : 0}"></i></span>`}</span>`; b.onclick = () => meet(t.i); if (t.line) setTimeout(() => play('secret'), 850);
+    const b = $('#tale'); b.className = t.line ? 'told' : ''; b.innerHTML = `<span class="face"><img src="${Art.face(t.i)}" alt=""></span><span>${t.line ? `<b>${Art.name(t.i)} tells you a secret</b>“${t.line}”` : t.quip ? `<b>${Art.name(t.i)}</b>“${t.quip}”` : `<b>${Art.name(t.i)}</b>${t.left === 1 ? 'One more table until a secret' : `${t.left} more tables until a secret`}<span class="bar"><i style="width:${t.to * 100}%;--from:${t.to ? t.from / t.to : 0}"></i></span>`}</span>`; b.onclick = () => meet(t.i); if (t.line) setTimeout(() => play('secret'), 850);
     $('#next').textContent = mode === 'daily' ? 'Done' : last ? save.host ? 'Play endless' : 'One chair is still empty' : endParty ? `Next: ${PARTY[Math.floor(lv / 15) + 1][0].toLowerCase()}` : 'Next table'; $('#share').hidden = mode !== 'daily'; $('#share').textContent = 'Copy my result'; $('#next').focus({ preventScroll: true });
   }, 900 + seats.length * 55);
 }
@@ -442,7 +477,7 @@ function hint() {
 const at = e => { const b = room.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
 const seatAt = p => pos.findIndex(q => p.x >= q.x - 5 && p.x <= q.x + cw + 5 && p.y >= q.y - 5 && p.y <= q.y + ch + 5);
 const over = i => els.forEach((e, g) => e.classList.toggle('over', i >= 0 && seats[i] === g && !stuck(i)));
-room.addEventListener('pointerdown', e => { if (drag || won) return; const p = at(e), i = seatAt(p); if (i < 0) { sel = -1; mark(); if (!tip) talk(''); return; } drag = { id: e.pointerId, i, g: seats[i], p, far: false }; try { room.setPointerCapture(e.pointerId); } catch (x) {} });
+room.addEventListener('pointerdown', e => { if (drag || won) return; if (coach && !coach.act) return onward(); const p = at(e), i = seatAt(p); if (i < 0) { sel = -1; mark(); if (!tip) talk(''); return; } drag = { id: e.pointerId, i, g: seats[i], p, far: false }; try { room.setPointerCapture(e.pointerId); } catch (x) {} });
 room.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return; const p = at(e), dx = p.x - drag.p.x, dy = p.y - drag.p.y;
   if (!drag.far && Math.hypot(dx, dy) > 8) { if (stuck(drag.i)) { shakeNo(drag.i); drag = null; return; } drag.far = true; sel = -1; mark(); if (!tip) talk(needs(drag.i)); els[drag.g].classList.add('up'); play('lift'); }
@@ -453,7 +488,7 @@ room.addEventListener('pointerup', drop); room.addEventListener('pointercancel',
 // ---- buttons ----
 $('#undo').onclick = () => { if (!past.length || won) return; seats = past.pop(); swaps--; sel = -1; clearTip(); talk(''); mark(); play('set'); place(); paint(true); store(); };
 $('#reset').onclick = () => { if (won || !past.length && !swaps) return; past.push(seats.slice()); seats = P.start.slice(); swaps = 0; sel = -1; clearTip(); mark(); talk(note() || 'Back to the start. Undo brings your seats back.'); play('set'); place(); paint(true); store(); };
-$('#hint').onclick = hint;
+$('#hint').onclick = hint; $('#g-next').onclick = onward; $('#g-skip').onclick = dismiss; $('#s-guide').onclick = () => { shut(); teach = true; load('levels', 0); };
 $('#next').onclick = () => mode === 'daily' ? home() : mode === 'levels' && lv < LEVELS.length - 1 ? load('levels', lv + 1) : mode === 'levels' && !save.host ? ending() : load('endless');
 $('#share').onclick = async () => { const t = `Liars Welcome, ${new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}\n${'🟨'.repeat(seats.length)}\n${n(swaps, 'swap')}, ${hints ? n(hints, 'hint') : 'no hints'}`; try { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (!ok) throw e; } $('#share').textContent = 'Copied'; } catch (e) { $('#share').textContent = 'Couldn’t copy here'; } };
 $('#play').onclick = () => save.open >= LEVELS.length ? !save.host ? ending() : load('endless') : load('levels', save.open);
@@ -478,8 +513,8 @@ function fan() { $('#fan').innerHTML = [demo[0], demo[2], demo[1]].map(([g, w], 
 }
 const mini = card;
 const rules = () => $('#rules').innerHTML = [[demo[0], 'The corner is a guest’s own suit. The hand is what they want: this one needs exactly 1 spade above, below, left or right.'], [demo[1], 'Masked guests with black cards are liars, so they must be wrong. Any number except 2 hearts will do.'], [[{ s: 2, c: 3, k: 0 }, 14], 'A crossed-out card means none of that suit beside them.'], [[{ s: 1, c: 0, k: 1, w: 2 }, 6], 'Guests with matching ribbons are a couple. They must also sit side by side.']].filter(x => !x[0][0].w || save.open > 14).map(([[g, w], t]) => `<li>${mini(g, w)}<p>${t}</p></li>`).join('');
-addEventListener('load', () => setTimeout(() => { for (let i = 0; i < Art.count; i++) for (const m of [0, 1]) { const im = new Image(); im.src = Art.src(i, m); } }, 300));
-const ro = new ResizeObserver(() => { if (R && !$('#game').hidden) { size(); const h = $('#hand'); if (h) h.remove(); } }); ro.observe(room);
+addEventListener('load', () => setTimeout(() => { for (let i = 0; i < Art.count; i++) for (const m of [0, 1]) { const im = new Image(); im.src = Art.src(i, m); } for (let i = 0; i < Art.count; i++) new Image().src = Art.face(i); }, 300));
+const ro = new ResizeObserver(() => { if (R && !$('#game').hidden) { size(); if (coach) shine(); } }); ro.observe(room);
 const boot = d => { if (d && d.mode && !d.won) load(d.mode, d.lv); else home(); };
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => $('#game').hidden ? {} : { mode, lv, won });
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);

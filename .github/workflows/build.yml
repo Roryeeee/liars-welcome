@@ -1,7 +1,7 @@
 name: Build the app
 # Every push proves the tables are fair, builds the Android app and plays table 1 on a virtual phone. The Mac machine costs ten
 # times as many minutes, so the iPhone app is built for version tags or by hand from the Actions tab.
-# To release: raise VERSION in android/build.py, update release-notes.md, then  git tag v1.13 && git push origin main v1.13
+# To release: raise VERSION in android/build.py, update release-notes.md, then  git tag v1.14 && git push origin main v1.14
 on:
   push:
     branches: [main]

@@ -8,7 +8,7 @@ R = Path(__file__).resolve().parent; SRC = R.parent; OUT = R / 'out'; GAME = OUT
 WIN = os.name == 'nt'; EXE = '.exe' if WIN else ''
 SDK = Path(os.environ['LOCALAPPDATA']) / 'Android/Sdk' if WIN else Path(os.environ['ANDROID_HOME']); JBR = Path('C:/Program Files/Android/Android Studio/jbr') if WIN else Path(os.environ['JAVA_HOME'])
 T = SDK / 'build-tools/37.0.0'; JAR = SDK / 'platforms/android-37.0/android.jar'; ENV = {**os.environ, 'JAVA_HOME': str(JBR), 'PATH': str(JBR / 'bin') + os.pathsep + os.environ['PATH']}
-VERSION = 12
+VERSION = 13
 def run(*a):
     r = subprocess.run([str(x) for x in a], env=ENV, capture_output=True, text=True)
     if r.returncode: sys.exit(f'{Path(str(a[0])).name} failed:\n{r.stdout}\n{r.stderr}')

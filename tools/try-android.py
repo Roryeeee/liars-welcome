@@ -38,13 +38,13 @@ def launch():
 if adb('shell', 'getprop', 'ro.kernel.qemu').strip() != '1' and adb('shell', 'getprop', 'ro.boot.qemu').strip() != '1': raise SystemExit('this is a real phone: stopping, so nobody loses their progress')
 adb('install', '-r', apk); adb('shell', 'pm', 'clear', APP); adb('logcat', '-c')
 launch(); find('Play', 120); time.sleep(3); picture('1-home')
-press('Play', 'Seat 1'); time.sleep(2); picture('2-table-1')
+press('Play', 'This is'); time.sleep(1); picture('2-guide'); press('Next', 'Their cards'); press('Next', 'Only 1'); time.sleep(1); picture('3-your-turn')
 for _ in range(4):
     adb('shell', 'input', 'swipe', *mid(find('Seat 2')), *mid(find('Seat 3')), '900'); time.sleep(4)   # table 1 is one swap away
     if any(t.startswith('Next table') for t, _ in on_screen()): break
 else: picture('stuck'); raise SystemExit(f'table 1 was not solved: {[t for t, _ in on_screen()]}')
-time.sleep(2); picture('3-solved')
-adb('shell', 'am', 'force-stop', APP); launch(); find('Play table 2'); picture('4-saved'); print('progress is still there after closing the app')
+time.sleep(2); picture('4-solved')
+adb('shell', 'am', 'force-stop', APP); launch(); find('Play table 2'); picture('5-saved'); print('progress is still there after closing the app')
 crash = adb('logcat', '-d', '-b', 'crash'); errors = [l for l in adb('logcat', '-d').splitlines() if 'chromium' in l and 'CONSOLE' in l and 'Uncaught' in l]
 if APP in crash or errors: raise SystemExit(f'the app reported errors:\n{crash}\n' + '\n'.join(errors))
 print('solved table 1 with a real drag')

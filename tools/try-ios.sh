@@ -13,6 +13,6 @@ shot() { xcrun simctl io "$phone" screenshot "$out/$1.png" 2>/dev/null; }
 start; seen screen 90; shot 1-home; seen table 40; shot 2-table; seen "table 1" 40; shot 3-solved; seen "mirror" 90; shot 4-mirror; seen "ending" 40; shot 5-ending; seen "done" 30
 sleep 3; xcrun simctl terminate "$phone" $id || true; start; seen saved 60; shot 6-reopened; xcrun simctl terminate "$phone" $id || true
 grep "LIARS-TEST" "$log" || { tail -40 "$log"; exit 1; }
-for want in "fonts true" "pictures missing 0" "sound running" "vibration true" "buttons fit true" "table 1 Next table" "unsolved 0, fit true, then One chair is still empty" "daily true" "endless true" "ending Liars welcome" "saved 30 tables, host 2"; do grep -q "$want" "$log" || { echo "WRONG: expected $want"; bad=1; }; done
+for want in "fonts true" "pictures missing 0" "sound running" "vibration true" "buttons fit true" "guide hands over true" "table 1 Next table" "unsolved 0, fit true, then One chair is still empty" "daily true" "endless true" "ending Liars welcome" "saved 30 tables, host 2"; do grep -q "$want" "$log" || { echo "WRONG: expected $want"; bad=1; }; done
 grep -q "LIARS-TEST error" "$log" && bad=1
 [ -z "${bad:-}" ] && echo "played the whole game on a virtual iPhone"
